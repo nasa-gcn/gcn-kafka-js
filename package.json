@@ -31,10 +31,10 @@
   ],
   "license": "CC0-1.0",
   "engines": {
-    "node": ">=18 <25"
+    "node": ">=18 <27"
   },
   "dependencies": {
-    "@confluentinc/kafka-javascript": "^1.10.0"
+    "@confluentinc/kafka-javascript": "^1.11.1"
   },
   "devDependencies": {
     "@tsconfig/node18": "^18.2.4",
