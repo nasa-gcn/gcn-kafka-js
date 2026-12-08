@@ -11,10 +11,12 @@ type GcnKafkaConfig = {
 
 export type CommonConfig = GcnKafkaConfig &
   Omit<KafkaJS.CommonConstructorConfig, 'kafkaJS'>
-export type ProducerConfig = GcnKafkaConfig &
-  Omit<KafkaJS.ProducerConstructorConfig, 'kafkaJS'>
-export type ConsumerConfig = GcnKafkaConfig &
-  Omit<KafkaJS.ConsumerConstructorConfig, 'kafkaJS'>
+export type ProducerConfig<
+  K = Buffer | string,
+  V = Buffer | string,
+> = GcnKafkaConfig & Omit<KafkaJS.ProducerConstructorConfig<K, V>, 'kafkaJS'>
+export type ConsumerConfig<K = Buffer, V = Buffer> = GcnKafkaConfig &
+  Omit<KafkaJS.ConsumerConstructorConfig<K, V>, 'kafkaJS'>
 
 function resolveConfig({
   client_id,
@@ -42,12 +44,16 @@ export class Kafka extends KafkaJS.Kafka {
     super(resolveConfig({ domain, ...config }))
   }
 
-  consumer({ ...config }: ConsumerConfig = {}) {
+  consumer<K = Buffer, V = Buffer>({
+    ...config
+  }: ConsumerConfig<K, V> = {}): KafkaJS.Consumer<K, V> {
     config['group.id'] ??= randomUUID()
     return super.consumer(config)
   }
 
-  producer({ ...config }: ProducerConfig = {}) {
+  producer<K = Buffer | string, V = Buffer | string>({
+    ...config
+  }: ProducerConfig<K, V> = {}): KafkaJS.Producer<K, V> {
     config['compression.type'] ??= 'zstd'
     return super.producer(config)
   }
